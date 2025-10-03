@@ -1,91 +1,51 @@
-import { useRef, useState } from "react";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useRef } from "react";
 import styles from "./App.module.css";
-
-// email => больше 6 символов
-// password => больше 6 символов
-//             обязательно включать -- 1 заглавный символ, #, цифры
+import { formSchema } from "./schema";
 
 const App = () => {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [verifyPassword, setVerifyPassword] = useState("");
   const btnRef = useRef(null);
 
-  const [isPasswordError, setIsPasswordError] = useState(false);
-  const [isEmailError, setIsEmailError] = useState(false);
-  const [error, setError] = useState(null);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isValid },
+  } = useForm({
+    defaultValues: {
+      email: "",
+      password: "",
+      confirmPassword: "",
+    },
+    mode: "onChange",
+    resolver: yupResolver(formSchema),
+  });
 
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    const isPasswordMatch = password.match(/^(?=.*[A-Z])(?=.*\d).+$/gm);
-    let isEmailMatch = false;
-
-    if (email.length > 6) isEmailMatch = true;
-    if (password === verifyPassword) {
-      if (!isPasswordMatch || password.length < 6) {
-        setIsPasswordError(true);
-        return setError(
-          "Пароль введён некорректно.\nОн должен содержать хотя бы:\n• одну заглавную букву,\n• одну цифру,\n• один специальный символ (@,#,$,%, и т.д.),\nи быть длиной не менее 6 символов."
-        );
-      }
-      if (!isEmailMatch) {
-        setIsEmailError(true);
-        return setError("Почта должна быть длиной не менее 6 символов");
-      }
-    } else {
-      setIsPasswordError(true);
-      return setError("Пароли не совпадают");
-    }
-
-    setError(null);
-    setIsEmailError(false);
-    setIsPasswordError(false);
-    console.log(email, "\npassword ", password);
+  const onSubmit = (formData) => {
+    if (isValid) console.log("formData", formData);
   };
 
-  const handleEmail = (e) => {
-    setError(null);
-    const newEmail = e.target.value;
-    setEmail(newEmail);
-    if (newEmail.length < 6) setIsEmailError(true);
-    else setIsEmailError(false);
-  };
-
-  const handlePassword = (e) => {
-    setError(null);
-    setPassword(e.target.value);
-    if (password.length < 6) setIsPasswordError(true);
-    else setIsPasswordError(false);
-  };
-
-  const handleVerifyPassword = (e) => {
-    setError(null);
-    const newValue = e.target.value;
-    setVerifyPassword(newValue);
-    if (password.length < 6) setIsPasswordError(true);
-    else setIsPasswordError(false);
-
-    if (password === newValue && !isEmailError) btnRef.current.focus();
-  };
+  if (isValid) btnRef.current?.focus();
 
   return (
     <div className={styles.wrapper}>
-      <form className={styles.form} onSubmit={handleSubmit}>
+      <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
         <h1 className={styles.title}>Регистрация</h1>
 
         <div className={styles.field}>
           <label htmlFor="email" className={styles.label}>
             Email
+            {errors.email?.message && (
+              <div className={styles.errorText}>{errors.email.message}</div>
+            )}
           </label>
           <input
             id="email"
             type="email"
             placeholder="Введите ваш email"
-            required
-            value={email}
-            onChange={handleEmail}
+            {...register("email")}
             className={styles.input}
-            style={{ borderColor: isEmailError ? "red" : "" }}
+            style={{ borderColor: errors.email?.message ? "red" : "" }}
           />
         </div>
 
@@ -97,39 +57,44 @@ const App = () => {
             id="password"
             type="password"
             placeholder="Введите пароль"
-            required
-            value={password}
-            onChange={handlePassword}
+            {...register("password")}
             className={styles.input}
-            style={{ borderColor: isPasswordError ? "red" : "" }}
+            style={{ borderColor: errors.password?.message ? "red" : "" }}
           />
         </div>
 
         <div className={styles.field}>
           <label htmlFor="confirmPassword" className={styles.label}>
             Повторите пароль
+            {errors.confirmPassword && (
+              <div className={styles.errorText}>
+                {errors.confirmPassword?.message}
+              </div>
+            )}
           </label>
           <input
             id="confirmPassword"
             type="password"
             placeholder="Повторите пароль"
-            required
-            value={verifyPassword}
-            onChange={handleVerifyPassword}
+            {...register("confirmPassword")}
             className={styles.input}
-            style={{ borderColor: isPasswordError ? "red" : "" }}
+            style={{
+              borderColor: errors.confirmPassword?.message ? "red" : "",
+            }}
           />
         </div>
 
         <div className={styles.errorWrapper}>
-          {error && <p className={styles.errorText}>{error}</p>}
+          {errors.password && (
+            <p className={styles.errorText}>{errors.password?.message}</p>
+          )}
         </div>
 
         <button
           ref={btnRef}
           type="submit"
           className={styles.button}
-          disabled={error !== null}
+          // disabled={!errors.root?.message}
         >
           Зарегистрироваться
         </button>
