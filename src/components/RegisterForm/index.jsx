@@ -1,12 +1,12 @@
 import { useRef, useState } from "react";
-import styles from "./styles.module.css";
 import { REGEXP } from "../../constants";
 import { checkInputLength } from "../../utils/checkInputLength";
+import styles from "./styles.module.css";
 
 const passwordErrorMessage =
   "Пароль введён некорректно.\nОн должен содержать хотя бы:\n• одну заглавную букву,\n• одну цифру,\n• один специальный символ (@,#,$,%, и т.д.),\nи быть длиной не менее 6 символов.";
 
-export const App = () => {
+export const RegisterForm = () => {
   const [formState, setFormState] = useState({
     email: "",
     password: "",
